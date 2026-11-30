@@ -1,7 +1,8 @@
 # © mrlokaman , @lntechnical
 import os
 from pyrogram import Client, filters
-import time 
+from pyrogram.errors import FloodWait
+import asyncio
 ADMIN =int(os.environ.get("ADMIN", 923943045))
 TOKEN = os.environ.get("TOKEN", "")
 
@@ -15,19 +16,19 @@ app = Client(
     )
         
 CH_USER_NAME = os.environ.get("CH_USER_NAME", "")
-x = []
-    
-@app.on_message(filters.user(ADMIN) & filters.command("livecount",prefixes='!'))
+
+@app.on_message(filters.user(ADMIN) & filters.command("livecount",prefixes=["!","/"]))
 async def livecount(client,message):
-  count1 = await app.get_chat_members_count(CH_USER_NAME)
-  x.append(count1)
-  ms = await message.reply_text(f"Live Telegram Subscriber Counting\n {CH_USER_NAME} - {count1}")
+  last = await client.get_chat_members_count(CH_USER_NAME)
+  ms = await message.reply_text(f"Live Telegram Subscriber Counting\n {CH_USER_NAME} - {last}")
   while True :
-   time.sleep(3)
-   count = await app.get_chat_members_count(CH_USER_NAME)  
-   if x[0] != count:
-       del x[0]
-       x.append(count)
-       await ms.edit(f"Live Telegram Subscriber Counting\n {CH_USER_NAME} - {x[0]}")
- 
+   await asyncio.sleep(3)
+   try:
+       count = await client.get_chat_members_count(CH_USER_NAME)
+       if count != last:
+           await ms.edit(f"Live Telegram Subscriber Counting\n {CH_USER_NAME} - {count}")
+           last = count
+   except FloodWait as e:
+       await asyncio.sleep(getattr(e, 'value', None) or e.x)
+
 app.run()
