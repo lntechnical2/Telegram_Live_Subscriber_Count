@@ -17,7 +17,7 @@ app = Client(
         
 CH_USER_NAME = os.environ.get("CH_USER_NAME", "")
 
-@app.on_message(filters.user(ADMIN) & filters.command("livecount",prefixes='!'))
+@app.on_message(filters.user(ADMIN) & filters.command("livecount",prefixes=["!","/"]))
 async def livecount(client,message):
   last = await client.get_chat_members_count(CH_USER_NAME)
   ms = await message.reply_text(f"Live Telegram Subscriber Counting\n {CH_USER_NAME} - {last}")
